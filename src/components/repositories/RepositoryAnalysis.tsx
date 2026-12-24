@@ -13,6 +13,12 @@ import {
   FileCheck,
   FileX,
   ScanSearch,
+  Network,
+  FolderTree,
+  Workflow,
+  Server,
+  Monitor,
+  FileCode,
 } from "lucide-react";
 import {
   analyzeGithubRepository,
@@ -73,6 +79,12 @@ export default function RepositoryAnalysis({
     return groups;
   }, {});
 
+  const confidenceStyles = {
+    high: "bg-green-50 text-green-700",
+    medium: "bg-amber-50 text-amber-700",
+    low: "bg-gray-100 text-gray-600",
+  };
+
   return (
     <section className="mt-8 space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -84,8 +96,8 @@ export default function RepositoryAnalysis({
             </h2>
           </div>
           <p className="mt-1 text-sm text-gray-500">
-            Understand the technology, structure, and testing setup of this
-            repository.
+            Understand the technology, structure, architecture, and testing
+            setup of this repository.
           </p>
         </div>
 
@@ -122,7 +134,7 @@ export default function RepositoryAnalysis({
           <h3 className="mt-4 font-medium text-gray-900">Ready to analyze</h3>
           <p className="mx-auto mt-2 max-w-md text-sm text-gray-500">
             Run your first repository analysis to discover its technology stack,
-            project structure, and testing setup.
+            architecture, project structure, and testing setup.
           </p>
         </div>
       )}
@@ -217,7 +229,7 @@ export default function RepositoryAnalysis({
             </div>
           </div>
 
-          {/* Existing overview */}
+          {/* Overview */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="rounded-xl border border-gray-200 bg-white p-5">
               <p className="text-sm text-gray-500">Technologies</p>
@@ -234,19 +246,10 @@ export default function RepositoryAnalysis({
             </div>
 
             <div className="rounded-xl border border-gray-200 bg-white p-5">
-              <p className="text-sm text-gray-500">Source Directory</p>
-              <div className="mt-3 flex items-center gap-2">
-                {analysis.projectStructure.hasSourceDirectory ? (
-                  <CheckCircle2 className="h-5 w-5 text-green-600" />
-                ) : (
-                  <AlertCircle className="h-5 w-5 text-amber-500" />
-                )}
-                <span className="text-sm font-medium text-gray-900">
-                  {analysis.projectStructure.hasSourceDirectory
-                    ? "Detected"
-                    : "Not detected"}
-                </span>
-              </div>
+              <p className="text-sm text-gray-500">Architecture Patterns</p>
+              <p className="mt-2 text-2xl font-semibold text-gray-900">
+                {analysis.architecture.patterns.length}
+              </p>
             </div>
           </div>
 
@@ -295,6 +298,163 @@ export default function RepositoryAnalysis({
                 })}
               </div>
             )}
+          </div>
+
+          {/* Architecture Overview */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2">
+              <Network className="h-5 w-5 text-indigo-600" />
+              <h3 className="font-semibold text-gray-900">
+                Architecture Overview
+              </h3>
+            </div>
+
+            {/* Architecture Patterns */}
+            <div className="rounded-xl border border-gray-200 bg-white p-5">
+              <div className="flex items-center gap-2">
+                <Workflow className="h-5 w-5 text-gray-500" />
+                <h4 className="font-semibold text-gray-900">
+                  Detected Architecture Patterns
+                </h4>
+              </div>
+
+              {analysis.architecture.patterns.length === 0 ? (
+                <p className="mt-4 text-sm text-gray-500">
+                  No common architecture patterns could be identified from the
+                  available repository structure.
+                </p>
+              ) : (
+                <div className="mt-4 space-y-4">
+                  {analysis.architecture.patterns.map((pattern) => (
+                    <div
+                      key={pattern.name}
+                      className="rounded-lg border border-gray-100 p-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h5 className="font-medium text-gray-900">
+                          {pattern.name}
+                        </h5>
+                        <span
+                          className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${
+                            confidenceStyles[pattern.confidence]
+                          }`}
+                        >
+                          {pattern.confidence} confidence
+                        </span>
+                      </div>
+
+                      {pattern.evidence.length > 0 && (
+                        <div className="mt-3 space-y-2">
+                          {pattern.evidence.map((item, index) => (
+                            <div
+                              key={`${item.path}-${index}`}
+                              className="text-sm"
+                            >
+                              <p className="break-all font-medium text-gray-700">
+                                {item.path}
+                              </p>
+                              <p className="mt-0.5 text-xs text-gray-500">
+                                {item.description}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Entry Points */}
+            <div className="rounded-xl border border-gray-200 bg-white p-5">
+              <div className="flex items-center gap-2">
+                <FileCode className="h-5 w-5 text-gray-500" />
+                <h4 className="font-semibold text-gray-900">
+                  Application Entry Points
+                </h4>
+              </div>
+
+              {analysis.architecture.entryPoints.length === 0 ? (
+                <p className="mt-4 text-sm text-gray-500">
+                  No common application entry points were detected.
+                </p>
+              ) : (
+                <div className="mt-4 space-y-3">
+                  {analysis.architecture.entryPoints.map((entry) => {
+                    const Icon =
+                      entry.type === "frontend"
+                        ? Monitor
+                        : entry.type === "backend"
+                          ? Server
+                          : FileCode;
+
+                    return (
+                      <div
+                        key={entry.path}
+                        className="flex items-start gap-3 rounded-lg bg-gray-50 p-3"
+                      >
+                        <Icon className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" />
+                        <div className="min-w-0 flex-1">
+                          <p className="break-all text-sm font-medium text-gray-800">
+                            {entry.path}
+                          </p>
+                          <p className="mt-1 text-xs text-gray-500">
+                            {entry.evidence}
+                          </p>
+                        </div>
+                        <span className="shrink-0 rounded-md bg-white px-2 py-1 text-xs capitalize text-gray-600">
+                          {entry.type}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Major Directories */}
+            <div className="rounded-xl border border-gray-200 bg-white p-5">
+              <div className="flex items-center gap-2">
+                <FolderTree className="h-5 w-5 text-gray-500" />
+                <h4 className="font-semibold text-gray-900">
+                  Major Project Directories
+                </h4>
+              </div>
+
+              {analysis.architecture.directories.length === 0 ? (
+                <p className="mt-4 text-sm text-gray-500">
+                  No major project directories were detected.
+                </p>
+              ) : (
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {analysis.architecture.directories.map((directory) => (
+                    <div
+                      key={directory.path}
+                      className="rounded-lg border border-gray-100 p-4"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="break-all text-sm font-semibold text-gray-800">
+                          {directory.name}/
+                        </p>
+                        <span className="shrink-0 text-xs text-gray-500">
+                          {directory.fileCount} files
+                        </span>
+                      </div>
+                      <p className="mt-2 text-xs leading-relaxed text-gray-500">
+                        {directory.purpose}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <p className="text-xs text-gray-400">
+              Architecture patterns are heuristic detections based on repository
+              files and directory names, not a complete assessment of the
+              application's internal design.
+            </p>
           </div>
 
           {/* Testing Overview and Project Structure */}
