@@ -8,6 +8,7 @@ import {
 } from "../services/github.service";
 
 import RepositoryOverview from "../components/repositories/RepositoryOverview";
+import RepositoryAnalysis from "../components/repositories/RepositoryAnalysis";
 import RepositoryFileExplorer from "../components/repositories/RepositoryFileExplorer";
 import RepositoryInformation from "../components/repositories/RepositoryInformation";
 
@@ -111,6 +112,8 @@ export default function RepositoryDetails() {
       </button>
 
       <RepositoryOverview repository={repository} />
+
+      <RepositoryAnalysis owner={owner!} repo={repo!} />
 
       <RepositoryFileExplorer
         owner={owner!}

@@ -70,6 +70,55 @@ interface GitHubRepositoryFileResponse {
   file: GitHubRepositoryFile;
 }
 
+// Repository analysis types
+
+export interface AnalysisEvidence {
+  path: string;
+  description: string;
+}
+
+export interface TechStackItem {
+  name: string;
+  category: "language" | "framework" | "database" | "tool";
+  evidence: AnalysisEvidence[];
+}
+
+export interface ProjectStructure {
+  hasReadme: boolean;
+  hasPackageJson: boolean;
+  hasSourceDirectory: boolean;
+  hasTestsDirectory: boolean;
+  importantFiles: string[];
+}
+
+export interface TestingSummary {
+  hasTests: boolean;
+  detectedFrameworks: string[];
+  evidence: AnalysisEvidence[];
+}
+
+export interface RepositoryAnalysisResult {
+  repository: {
+    owner: string;
+    name: string;
+    branch: string;
+  };
+  analyzedAt: string;
+  scan: {
+    totalFilesDiscovered: number;
+    filesAnalyzed: number;
+    filesSkipped: number;
+    scanComplete: boolean;
+  };
+  techStack: TechStackItem[];
+  projectStructure: ProjectStructure;
+  testing: TestingSummary;
+}
+
+interface RepositoryAnalysisResponse {
+  analysis: RepositoryAnalysisResult;
+}
+
 export const connectGithub = async (): Promise<void> => {
   const response = await api.get<GitHubConnectResponse>("/github/connect");
   window.location.assign(response.data.authorizationUrl);
@@ -130,4 +179,15 @@ export const getGithubRepositoryFile = async (
   );
 
   return response.data.file;
+};
+
+export const analyzeGithubRepository = async (
+  owner: string,
+  repo: string,
+): Promise<RepositoryAnalysisResult> => {
+  const response = await api.get<RepositoryAnalysisResponse>(
+    `/analysis/repositories/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`,
+  );
+
+  return response.data.analysis;
 };
