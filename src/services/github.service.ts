@@ -44,6 +44,32 @@ interface GitHubRepositoryDetailsResponse {
   repository: GitHubRepositoryDetails;
 }
 
+export interface GitHubRepositoryContent {
+  name: string;
+  path: string;
+  type: "file" | "dir" | "symlink" | "submodule";
+  size: number;
+  sha: string;
+  htmlUrl: string | null;
+}
+
+interface GitHubRepositoryContentsResponse {
+  contents: GitHubRepositoryContent[];
+}
+
+export interface GitHubRepositoryFile {
+  name: string;
+  path: string;
+  size: number;
+  sha: string;
+  content: string | null;
+  tooLarge: boolean;
+}
+
+interface GitHubRepositoryFileResponse {
+  file: GitHubRepositoryFile;
+}
+
 export const connectGithub = async (): Promise<void> => {
   const response = await api.get<GitHubConnectResponse>("/github/connect");
   window.location.assign(response.data.authorizationUrl);
@@ -66,4 +92,42 @@ export const getGithubRepositoryDetails = async (
   );
 
   return response.data.repository;
+};
+
+export const getGithubRepositoryContents = async (
+  owner: string,
+  repo: string,
+  path = "",
+  ref?: string,
+): Promise<GitHubRepositoryContent[]> => {
+  const response = await api.get<GitHubRepositoryContentsResponse>(
+    `/github/repositories/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents`,
+    {
+      params: {
+        ...(path ? { path } : {}),
+        ...(ref ? { ref } : {}),
+      },
+    },
+  );
+
+  return response.data.contents;
+};
+
+export const getGithubRepositoryFile = async (
+  owner: string,
+  repo: string,
+  path: string,
+  ref?: string,
+): Promise<GitHubRepositoryFile> => {
+  const response = await api.get<GitHubRepositoryFileResponse>(
+    `/github/repositories/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/file`,
+    {
+      params: {
+        path,
+        ...(ref ? { ref } : {}),
+      },
+    },
+  );
+
+  return response.data.file;
 };
