@@ -113,6 +113,7 @@ export interface ArchitectureDirectory {
 export interface ArchitecturePattern {
   name: string;
   confidence: "high" | "medium" | "low";
+  description: string;
   evidence: AnalysisEvidence[];
 }
 
@@ -120,6 +121,30 @@ export interface ArchitectureSummary {
   entryPoints: ArchitectureEntryPoint[];
   directories: ArchitectureDirectory[];
   patterns: ArchitecturePattern[];
+}
+
+export interface DependencyGraphNode {
+  path: string;
+  dependencyCount: number;
+  dependentCount: number;
+}
+
+export interface DependencyGraphEdge {
+  source: string;
+  target: string;
+}
+
+export interface CircularDependency {
+  files: string[];
+}
+
+export interface DependencyGraphSummary {
+  totalFiles: number;
+  totalDependencies: number;
+  circularDependenciesCount: number;
+  nodes: DependencyGraphNode[];
+  edges: DependencyGraphEdge[];
+  circularDependencies: CircularDependency[];
 }
 
 export interface RepositoryAnalysisResult {
@@ -139,6 +164,7 @@ export interface RepositoryAnalysisResult {
   projectStructure: ProjectStructure;
   testing: TestingSummary;
   architecture: ArchitectureSummary;
+  dependencyGraph: DependencyGraphSummary;
 }
 
 interface RepositoryAnalysisResponse {

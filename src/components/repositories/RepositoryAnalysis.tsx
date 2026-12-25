@@ -24,6 +24,7 @@ import {
   analyzeGithubRepository,
   type RepositoryAnalysisResult,
 } from "../../services/github.service";
+import DependencyIntelligence from "./DependencyIntelligence";
 
 interface RepositoryAnalysisProps {
   owner: string;
@@ -334,6 +335,7 @@ export default function RepositoryAnalysis({
                         <h5 className="font-medium text-gray-900">
                           {pattern.name}
                         </h5>
+
                         <span
                           className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${
                             confidenceStyles[pattern.confidence]
@@ -343,21 +345,31 @@ export default function RepositoryAnalysis({
                         </span>
                       </div>
 
+                      <p className="mt-2 text-sm leading-relaxed text-gray-600">
+                        {pattern.description}
+                      </p>
+
                       {pattern.evidence.length > 0 && (
-                        <div className="mt-3 space-y-2">
-                          {pattern.evidence.map((item, index) => (
-                            <div
-                              key={`${item.path}-${index}`}
-                              className="text-sm"
-                            >
-                              <p className="break-all font-medium text-gray-700">
-                                {item.path}
-                              </p>
-                              <p className="mt-0.5 text-xs text-gray-500">
-                                {item.description}
-                              </p>
-                            </div>
-                          ))}
+                        <div className="mt-3 border-t border-gray-100 pt-3">
+                          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                            Supporting Evidence
+                          </p>
+
+                          <div className="space-y-2">
+                            {pattern.evidence.map((item, index) => (
+                              <div
+                                key={`${item.path}-${index}`}
+                                className="text-sm"
+                              >
+                                <p className="break-all font-medium text-gray-700">
+                                  {item.path}
+                                </p>
+                                <p className="mt-0.5 text-xs text-gray-500">
+                                  {item.description}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
                         </div>
                       )}
                     </div>
@@ -456,6 +468,12 @@ export default function RepositoryAnalysis({
               application's internal design.
             </p>
           </div>
+
+          {/* Dependency Intelligence */}
+          <DependencyIntelligence
+            graph={analysis.dependencyGraph}
+            scanComplete={analysis.scan.scanComplete}
+          />
 
           {/* Testing Overview and Project Structure */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
