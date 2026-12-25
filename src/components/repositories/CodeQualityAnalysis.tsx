@@ -13,7 +13,6 @@ import type {
   CodeQualityFinding,
   CodeQualitySummary,
 } from "../../services/github.service";
-import { useEffect } from "react";
 
 interface CodeQualityAnalysisProps {
   quality: CodeQualitySummary;

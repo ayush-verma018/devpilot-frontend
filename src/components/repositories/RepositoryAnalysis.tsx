@@ -25,6 +25,7 @@ import {
   type RepositoryAnalysisResult,
 } from "../../services/github.service";
 import DependencyIntelligence from "./DependencyIntelligence";
+import CodeQualityAnalysis from "./CodeQualityAnalysis";
 
 interface RepositoryAnalysisProps {
   owner: string;
@@ -474,6 +475,9 @@ export default function RepositoryAnalysis({
             graph={analysis.dependencyGraph}
             scanComplete={analysis.scan.scanComplete}
           />
+
+          {/* Code Quality Analysis */}
+          <CodeQualityAnalysis quality={analysis.codeQuality} />
 
           {/* Testing Overview and Project Structure */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
